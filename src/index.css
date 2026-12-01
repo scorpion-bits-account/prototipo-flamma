@@ -1,0 +1,296 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Cor de destaque personalizável por cliente (ThemeConfig.accentColor) */
+  --accent: 240 120 47;
+  --accent-soft: 255 170 110;
+  --accent-deep: 168 62 22;
+
+  /* Paleta do grafo (sobrescrita para impressão) */
+  --g-bg: #0a1120;
+  --g-link: rgb(var(--accent) / 0.42);
+  --g-link-partial: rgb(var(--accent) / 0.5);
+  --g-link-dim: rgb(148 163 184 / 0.22);
+  --g-link-active: rgb(var(--accent) / 0.9);
+  --g-central-fill: rgb(var(--accent-deep));
+  --g-central-stroke: rgb(var(--accent-soft));
+  --g-central-text: #fff7ef;
+  --g-disc-fill: #123a33;
+  --g-disc-stroke: #34d399;
+  --g-disc-text: #ecfdf5;
+  --g-avail-fill: #1a2640;
+  --g-avail-stroke: #53658a;
+  --g-avail-text: #e2e8f0;
+  --g-badge-fill: #0a1120;
+  --g-badge-text: #cbd5e1;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink-900 font-sans text-slate-100 antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-soft));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.35);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+      disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply btn bg-flame text-white shadow-glow hover:brightness-110 active:brightness-95;
+  }
+  .btn-secondary {
+    @apply btn border border-white/10 bg-white/[0.06] text-slate-100 hover:bg-white/[0.1];
+  }
+  .btn-ghost {
+    @apply btn px-3 text-slate-300 hover:bg-white/[0.06] hover:text-white;
+  }
+  .btn-danger {
+    @apply btn border border-red-400/30 bg-red-500/10 text-red-200 hover:bg-red-500/20;
+  }
+  .icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/[0.08] hover:text-white
+      disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-2xl border border-white/[0.07] bg-ink-850/80 shadow-panel backdrop-blur;
+  }
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-950/60 px-3.5 py-2.5 text-[15px] text-slate-100 placeholder:text-slate-500
+      transition focus:border-flame/70 focus:outline-none focus:ring-2 focus:ring-flame/30;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-medium text-slate-300;
+  }
+  .kbd {
+    @apply rounded-md border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-slate-300;
+  }
+}
+
+/* -------------------------------------------------------------- */
+/* Grafo                                                           */
+/* -------------------------------------------------------------- */
+
+.graph-root {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.graph-node {
+  cursor: grab;
+}
+.graph-node:active {
+  cursor: grabbing;
+}
+.graph-node .node-body {
+  transition: opacity 0.35s ease;
+}
+.graph-node .node-rect {
+  transition: fill 0.5s ease, stroke 0.5s ease, stroke-width 0.2s ease;
+}
+.graph-node.is-dimmed .node-body {
+  opacity: 0.28;
+}
+.graph-link {
+  transition: stroke 0.6s ease, stroke-opacity 0.35s ease, stroke-width 0.3s ease, opacity 0.35s ease;
+}
+.graph-link.is-dimmed {
+  opacity: 0.18;
+}
+
+.node-enter {
+  animation: node-enter 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes node-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.node-pop {
+  animation: node-pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes node-pop {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.22);
+  }
+  55% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.node-ripple {
+  animation: node-ripple 1.6s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.node-ripple.delay {
+  animation-delay: 0.25s;
+}
+@keyframes node-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.node-spark {
+  animation: node-spark 1s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  pointer-events: none;
+}
+@keyframes node-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(10px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--d)) scale(0.3);
+  }
+}
+
+.node-recent-glow {
+  animation: recent-glow 2.4s ease-in-out infinite;
+}
+@keyframes recent-glow {
+  0%,
+  100% {
+    stroke-opacity: 0.25;
+  }
+  50% {
+    stroke-opacity: 0.8;
+  }
+}
+
+.link-glow {
+  animation: link-glow 2.6s ease-out both;
+}
+@keyframes link-glow {
+  0% {
+    stroke-opacity: 0;
+    stroke-width: 12;
+  }
+  20% {
+    stroke-opacity: 0.85;
+  }
+  100% {
+    stroke-opacity: 0;
+    stroke-width: 3;
+  }
+}
+.link-flow {
+  stroke-dasharray: 6 10;
+  animation: link-flow 1.2s linear infinite;
+}
+@keyframes link-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.graph-backdrop {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgb(var(--accent) / 0.12), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(148 163 184 / 0.07) 1px, transparent 0) 0 0 / 28px 28px,
+    var(--g-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .node-ripple,
+  .node-spark,
+  .link-glow,
+  .link-flow {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------- */
+/* Impressão                                                        */
+/* -------------------------------------------------------------- */
+@media print {
+  :root {
+    --g-bg: #ffffff;
+    --g-link: #c2410c;
+    --g-link-partial: #fb923c;
+    --g-central-fill: #c2410c;
+    --g-central-stroke: #9a3412;
+    --g-disc-fill: #ecfdf5;
+    --g-disc-stroke: #047857;
+    --g-disc-text: #064e3b;
+    --g-avail-fill: #f1f5f9;
+    --g-avail-stroke: #64748b;
+    --g-avail-text: #0f172a;
+    color-scheme: light;
+  }
+  body {
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-light {
+    background: #fff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  .print-light * {
+    color: #0f172a !important;
+  }
+  .graph-backdrop {
+    background: #fff !important;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
