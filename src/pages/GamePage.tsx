@@ -221,6 +221,8 @@ export function GamePage() {
             recentIds={session.recentIds}
             fitPadding={isMobile ? FIT_PADDING_MOBILE : FIT_PADDING_DESKTOP}
             maxFitScale={isMobile ? 1 : 1.25}
+            minFitScale={isMobile ? 0.62 : 0.2}
+            focusId={viewState.discoveries.at(-1)?.nodeId ?? null}
             ariaLabel={`Rede de palavras do treinamento ${training.title}. Use o painel lateral para uma lista textual.`}
           />
           <GraphControls graphRef={graphRef} className="absolute right-3 top-3 sm:right-4 sm:top-4" />

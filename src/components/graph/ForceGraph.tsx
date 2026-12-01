@@ -61,6 +61,13 @@ export interface ForceGraphProps {
   scale?: number;
   /** Limite máximo de zoom ao enquadrar automaticamente. */
   maxFitScale?: number;
+  /**
+   * Escala mínima ao enquadrar automaticamente. Em telas pequenas evita que a rede
+   * inteira fique ilegível: a câmera acompanha `focusId` em vez de mostrar tudo.
+   */
+  minFitScale?: number;
+  /** Palavra que a câmera acompanha quando a rede não cabe na escala mínima. */
+  focusId?: string | null;
   /** Margem (px) reservada nas bordas ao enquadrar (ex.: barra de resposta). */
   fitPadding?: { top: number; right: number; bottom: number; left: number };
   ariaLabel: string;
@@ -103,6 +110,8 @@ export const ForceGraph = memo(
       autoFit = true,
       scale = 1,
       maxFitScale = 1.3,
+      minFitScale = 0.2,
+      focusId = null,
       fitPadding,
       ariaLabel,
       className,
@@ -134,8 +143,8 @@ export const ForceGraph = memo(
       moved: boolean;
     } | null>(null);
 
-    const optsRef = useRef({ autoFit, reducedMotion, maxFitScale, fitPadding, onSelectNode, selectedId });
-    optsRef.current = { autoFit, reducedMotion, maxFitScale, fitPadding, onSelectNode, selectedId };
+    const optsRef = useRef({ autoFit, reducedMotion, maxFitScale, minFitScale, focusId, fitPadding, onSelectNode, selectedId });
+    optsRef.current = { autoFit, reducedMotion, maxFitScale, minFitScale, focusId, fitPadding, onSelectNode, selectedId };
 
     const geometry = useMemo(() => {
       const map = new Map<string, NodeGeometry>();
@@ -180,9 +189,23 @@ export const ForceGraph = memo(
       const availH = Math.max(80, height - pad.top - pad.bottom);
       const bw = Math.max(1, b.x1 - b.x0);
       const bh = Math.max(1, b.y1 - b.y0);
-      const k = Math.max(0.2, Math.min(optsRef.current.maxFitScale, availW / bw, availH / bh));
-      const cx = (b.x0 + b.x1) / 2;
-      const cy = (b.y0 + b.y1) / 2;
+      const { maxFitScale: maxK, minFitScale: minK, focusId: focus } = optsRef.current;
+      const ideal = Math.min(maxK, availW / bw, availH / bh);
+      const k = Math.max(0.2, minK, ideal);
+      let cx = (b.x0 + b.x1) / 2;
+      let cy = (b.y0 + b.y1) / 2;
+      if (ideal < k) {
+        // A rede não cabe legível: centraliza na palavra em foco (ou na central),
+        // sem deixar a câmera passar das bordas da rede.
+        const nodesList = [...simNodesRef.current.values()];
+        const target =
+          (focus ? simNodesRef.current.get(focus) : undefined) ?? nodesList.find((n) => n.kind === 'central');
+        const halfW = availW / 2 / k;
+        const halfH = availH / 2 / k;
+        const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+        cx = clamp(target?.x ?? cx, b.x0 + halfW, b.x1 - halfW);
+        cy = clamp(target?.y ?? cy, b.y0 + halfH, b.y1 - halfH);
+      }
       const tx = pad.left + availW / 2 - cx * k;
       const ty = pad.top + availH / 2 - cy * k;
       return zoomIdentity.translate(tx, ty).scale(k);

@@ -73,11 +73,11 @@ export function LibraryPage() {
         {loading ? (
           <p className="mt-10 text-slate-400">Carregando…</p>
         ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {trainings.map((t) => {
               const report = validateTraining(t);
               return (
-                <li key={t.id} className="card flex flex-col p-5">
+                <li key={t.id} className="card flex min-w-0 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       {t.theme.companyName && <p className="text-xs font-semibold text-flame-soft">{t.theme.companyName}</p>}

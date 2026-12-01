@@ -297,7 +297,7 @@ export function EditorPage() {
         </div>
       )}
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(380px,460px)_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(380px,460px)_minmax(0,1fr)]">
         {/* Coluna de edição */}
         <aside className="flex min-h-0 flex-col border-white/[0.06] lg:border-r">
           <div className="space-y-3 border-b border-white/[0.06] p-4">
@@ -329,7 +329,7 @@ export function EditorPage() {
             </div>
           </div>
 
-          <div role="tablist" aria-label="Seções do editor" className="flex border-b border-white/[0.06] px-2">
+          <div role="tablist" aria-label="Seções do editor" className="flex overflow-x-auto border-b border-white/[0.06] px-2">
             {(
               [
                 ['words', 'Palavras', <Type key="i" size={15} />, draft.nodes.length],
@@ -345,7 +345,7 @@ export function EditorPage() {
                 aria-selected={tab === key}
                 aria-controls={`panel-${key}`}
                 onClick={() => setTab(key)}
-                className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition ${tab === key ? 'border-flame text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition ${tab === key ? 'border-flame text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
               >
                 {icon}
                 {label}
