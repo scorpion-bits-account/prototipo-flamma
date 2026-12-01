@@ -278,6 +278,25 @@
   .no-print {
     display: none !important;
   }
+  [class*='bg-ink-'],
+  header {
+    background: #fff !important;
+    border-color: #e2e8f0 !important;
+    backdrop-filter: none !important;
+  }
+  .text-white,
+  .text-slate-100,
+  .text-slate-200,
+  .text-slate-300 {
+    color: #0f172a !important;
+  }
+  .text-slate-400,
+  .text-slate-500 {
+    color: #475569 !important;
+  }
+  .graph-node .node-rect {
+    transition: none !important;
+  }
   .print-light {
     background: #fff !important;
     color: #0f172a !important;

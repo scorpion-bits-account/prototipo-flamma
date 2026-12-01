@@ -127,7 +127,7 @@ export function EditorPage() {
   const update = useCallback((fn: (t: Training) => Training) => setDraft((d) => (d ? fn(d) : d)), []);
 
   /* Ações */
-  const save = async (): Promise<Training | null> => {
+  const save = async ({ redirect = true } = {}): Promise<Training | null> => {
     if (!draft) return null;
     try {
       const saved = await repositories.trainings.save(draft);
@@ -136,6 +136,8 @@ export function EditorPage() {
       setNotice(null);
       if (isNew) {
         setIsNew(false);
+      }
+      if (isNew && redirect) {
         allowNavRef.current = true;
         navigate(`/editor/${saved.id}`, { replace: true });
         allowNavRef.current = false;
@@ -153,7 +155,7 @@ export function EditorPage() {
       setErrorsOpen(true);
       return;
     }
-    const saved = await save();
+    const saved = await save({ redirect: false });
     if (saved) {
       allowNavRef.current = true;
       navigate(`/jogar/${saved.id}?modo=revisao&autostart=1`);
@@ -551,7 +553,7 @@ export function EditorPage() {
             <button
               className="btn-primary"
               onClick={async () => {
-                const saved = await save();
+                const saved = await save({ redirect: false });
                 if (saved) blocker.proceed?.();
               }}
             >
