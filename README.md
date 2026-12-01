@@ -181,6 +181,26 @@ A UI e o motor dependem apenas das interfaces `TrainingRepository`, `ProgressRep
 `ResultRepository` ([`src/services/repositories.ts`](src/services/repositories.ts)), todas assíncronas.
 Para usar Supabase, implemente essas interfaces e troque a composição no objeto `repositories`.
 
+## Publicação no GitHub Pages
+
+O workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) roda lint, testes
+e build a cada push e publica a pasta `dist/` no GitHub Pages.
+
+1. No GitHub: *Settings → Pages → Build and deployment → Source:* **GitHub Actions** (configuração única).
+2. Faça um push (ou rode o workflow manualmente em *Actions → Publicar no GitHub Pages → Run workflow*).
+3. O site fica em `https://<usuário>.github.io/<repositório>/`.
+
+Como funciona:
+- `VITE_BASE=/<repositório>/` no build faz o Vite e o roteador usarem a subpasta.
+- O build gera `404.html` (cópia do `index.html`), então links diretos e recarregar a página em
+  rotas como `/jogar/...` funcionam mesmo sem reescrita de rotas no servidor.
+
+Para testar localmente o build do Pages:
+
+```bash
+VITE_BASE=/prototipo-flamma/ npm run build
+```
+
 ## Publicação na Vercel
 
 O projeto já contém [`vercel.json`](vercel.json) (build `npm run build`, saída `dist/`, rewrite de SPA).

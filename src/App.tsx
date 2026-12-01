@@ -40,7 +40,10 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-]);
+], {
+  // Permite publicar em subpasta (GitHub Pages): /prototipo-flamma/...
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+});
 
 export function App() {
   return <RouterProvider router={router} />;
