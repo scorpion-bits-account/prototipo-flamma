@@ -75,29 +75,48 @@ src/
 
 ## 3. Fases
 
-| Fase | Escopo | Status |
-|------|--------|--------|
-| 1 | Estrutura do projeto (Vite, TS strict, Tailwind, ESLint, Vitest) e design system | ⏳ |
-| 2 | Motor de regras, modelo de dados e testes | ⏳ |
-| 3 | Grafo dinâmico e simulação física | ⏳ |
-| 4 | Interface e experiência do jogador | ⏳ |
-| 5 | Editor visual de desafios | ⏳ |
-| 6 | Modos de jogo, resultados e persistência | ⏳ |
-| 7 | Responsividade, acessibilidade e polimento visual | ⏳ |
-| 8 | Testes finais e preparação para publicação | ⏳ |
+| Fase | Escopo | Status | Verificação |
+|------|--------|--------|-------------|
+| 1 | Estrutura do projeto (Vite, TS strict, Tailwind, ESLint, Vitest) e design system | ✅ | `tsc -b`, lint e build limpos |
+| 2 | Motor de regras, modelo de dados e testes | ✅ | 55 testes unitários (Vitest) |
+| 3 | Grafo dinâmico e simulação física | ✅ | Playwright: reorganização após cada acerto, sem sobreposição |
+| 4 | Interface e experiência do jogador | ✅ | Playwright: partida completa do demo até o resultado |
+| 5 | Editor visual de desafios | ✅ | Playwright: desafio novo criado, validado, testado e concluído |
+| 6 | Modos de jogo, resultados e persistência | ✅ | avaliação com limite e sem dicas; retomada após recarregar |
+| 7 | Responsividade, acessibilidade e polimento visual | ✅ | iPhone 13 sem rolagem horizontal; `reducedMotion` emulado |
+| 8 | Testes finais e preparação para publicação | ✅ | `npm run lint/test/build`, `npm audit` sem vulnerabilidades, `vercel.json` |
+
+### Decisões relevantes
+
+- **Aceitação automática com prefixos**: se o texto digitado é o início de outra resposta aceita
+  (ex.: "Prioridade" → "Prioridades"), a aceitação espera ~650 ms sem digitação para não "comer"
+  as letras seguintes. Coberto por teste (`isPrefixOfLongerAnswer`).
+- **Semente radial**: quando muitas palavras aparecem de uma vez (editor, resultados), as posições
+  iniciais seguem uma árvore radial (BFS a partir da central) antes da simulação refinar.
+- **Treinamento demo somente leitura**: editar cria uma cópia; o repositório recusa sobrescrevê-lo.
+- **Penalidade só em submissão manual**: digitação nunca penaliza; palavras bloqueadas ou repetidas
+  informam sem descontar pontos.
+- **Câmera viva**: acompanha o crescimento da rede até o usuário mover/zoomar; "ajustar" reativa.
 
 ## 4. Critérios de aceitação
 
-- [ ] Iniciar e finalizar o treinamento demonstrativo.
-- [ ] Respostas corretas desbloqueiam novas palavras.
-- [ ] O grafo se reorganiza organicamente após cada descoberta.
-- [ ] Sem sobreposições persistentes de nós.
-- [ ] Respostas aceitas sem acentos e sem diferença de maiúsculas.
-- [ ] Conexões transversais funcionam.
-- [ ] O editor cria um desafio inteiramente novo.
-- [ ] O desafio criado é jogável imediatamente.
-- [ ] Progresso salvo localmente.
-- [ ] Cronômetro, dicas e pontuação funcionam.
-- [ ] Layout funciona em desktop e mobile.
-- [ ] Sem erros relevantes no console.
-- [ ] `npm run lint`, `npm run test` e `npm run build` executam com sucesso.
+- [x] Iniciar e finalizar o treinamento demonstrativo.
+- [x] Respostas corretas desbloqueiam novas palavras.
+- [x] O grafo se reorganiza organicamente após cada descoberta.
+- [x] Sem sobreposições persistentes de nós (colisão retangular).
+- [x] Respostas aceitas sem acentos e sem diferença de maiúsculas.
+- [x] Conexões transversais funcionam (testadas: Escuta ativa↔Empatia, Confiança↔Autonomia, ...).
+- [x] O editor cria um desafio inteiramente novo.
+- [x] O desafio criado é jogável imediatamente (botão Testar).
+- [x] Progresso salvo localmente (retomada testada após recarregar a página).
+- [x] Cronômetro, dicas e pontuação funcionam.
+- [x] Layout funciona em desktop e mobile.
+- [x] Sem erros ou avisos no console nos fluxos testados.
+- [x] `npm run lint`, `npm run test` e `npm run build` executam com sucesso.
+
+## 5. Próximos passos sugeridos
+
+- Implementar os repositórios em Supabase (auth de instrutores, treinamentos, resultados).
+- Validação de respostas no servidor para o modo avaliação.
+- Modo Team Building (salas, equipes, ranking ao vivo) sobre o mesmo motor.
+- Exibir logotipo do cliente (`ThemeConfig.logoUrl`).

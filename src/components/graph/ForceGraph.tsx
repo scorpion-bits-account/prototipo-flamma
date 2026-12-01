@@ -374,9 +374,9 @@ export const ForceGraph = memo(
           y = ay + Math.sin(angle) * dist;
         } else if (seed?.has(view.id)) {
           const p = seed.get(view.id) as { x: number; y: number };
-          // Começa um pouco "contraída" para a rede se expandir ao abrir.
-          x = p.x * 0.55;
-          y = p.y * 0.55;
+          // Começa levemente "contraída" para a rede se expandir ao abrir.
+          x = p.x * 0.85;
+          y = p.y * 0.85;
         } else if (view.kind !== 'central') {
           x = (Math.random() - 0.5) * 80;
           y = (Math.random() - 0.5) * 80;
