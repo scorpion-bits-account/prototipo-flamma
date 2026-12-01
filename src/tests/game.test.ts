@@ -240,3 +240,12 @@ describe('aceitação automática com prefixos', () => {
     expect(isPrefixOfLongerAnswer(T, 'Empatia')).toBe(false);
   });
 });
+
+describe('partida encerrada', () => {
+  it('não avalia respostas após o tempo esgotar', () => {
+    const s = tick(createGameState(T, 'evaluation'), 700_000);
+    const r = submitAnswer(T, s, 'Comunicação', { source: 'auto' });
+    expect(r.evaluation.kind).toBe('empty');
+    expect(r.state).toBe(s);
+  });
+});

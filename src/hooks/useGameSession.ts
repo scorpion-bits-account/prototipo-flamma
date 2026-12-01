@@ -143,7 +143,7 @@ export function useGameSession(training: Training | null, mode: GameMode) {
   const answer = useCallback(
     (text: string, source: 'auto' | 'manual'): SubmitResult | null => {
       const current = stateRef.current;
-      if (!training || !current) return null;
+      if (!training || !current || current.status !== 'playing') return null;
       const res = submitAnswer(training, current, text, { source });
       const { nodeById } = getGraphIndex(training);
       const label = (id: string) => nodeById.get(id)?.label ?? '';
@@ -163,8 +163,8 @@ export function useGameSession(training: Training | null, mode: GameMode) {
               : 'Conexão descoberta',
         );
         if (res.completed) finish(res.state);
-      } else if (ev.kind === 'locked') {
-        if (source === 'manual') commit(res.state, true);
+      } else if (ev.kind === 'locked' && source === 'manual') {
+        commit(res.state, true);
         say('info', 'Essa palavra faz parte da rede, mas ainda está bloqueada.', 'Ela poderá ser descoberta quando uma palavra conectada a ela for revelada.');
       } else if (ev.kind === 'repeated' && source === 'manual') {
         commit(res.state, true);
@@ -202,6 +202,8 @@ export function useGameSession(training: Training | null, mode: GameMode) {
   );
 
   /** Descarta a partida atual (e o progresso salvo) para recomeçar. */
+  const dismissFeedback = useCallback(() => setFeedback(null), []);
+
   const abandon = useCallback(() => {
     const current = stateRef.current;
     stateRef.current = null;
@@ -225,6 +227,6 @@ export function useGameSession(training: Training | null, mode: GameMode) {
     answer,
     hint,
     abandon,
-    dismissFeedback: () => setFeedback(null),
+    dismissFeedback,
   };
 }

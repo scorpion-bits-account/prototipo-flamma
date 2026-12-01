@@ -160,7 +160,9 @@ export function submitAnswer(
 ): SubmitResult {
   const evaluation = evaluateAnswer(training, state, input);
   const unchanged: SubmitResult = { state, evaluation, unlockedIds: [], scoreDelta: 0, completed: false };
-  if (state.status !== 'playing' || evaluation.kind === 'empty') return unchanged;
+  // Partida encerrada: nenhuma resposta é avaliada.
+  if (state.status !== 'playing') return { ...unchanged, evaluation: { kind: 'empty' } };
+  if (evaluation.kind === 'empty') return unchanged;
 
   const auto = options.source === 'auto';
   const attempt = (outcome: AttemptRecord['outcome'], nodeId?: string): AttemptRecord => ({

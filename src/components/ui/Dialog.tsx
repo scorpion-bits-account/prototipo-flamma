@@ -21,6 +21,8 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +38,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && dismissible) {
         e.stopPropagation();
-        onClose?.();
+        onCloseRef.current?.();
       }
       if (e.key === 'Tab') {
         const list = focusables();
@@ -57,7 +59,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       document.removeEventListener('keydown', onKey, true);
       previous?.focus?.();
     };
-  }, [open, dismissible, onClose]);
+  }, [open, dismissible]);
 
   return (
     <AnimatePresence>

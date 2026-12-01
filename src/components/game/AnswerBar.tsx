@@ -22,6 +22,8 @@ export const AnswerBar = forwardRef<HTMLInputElement, Props>(function AnswerBar(
 ) {
   const [flash, setFlash] = useState<'success' | 'error' | null>(null);
   const flashTimer = useRef<number>();
+  const dismissRef = useRef(onDismissFeedback);
+  dismissRef.current = onDismissFeedback;
 
   useEffect(() => {
     if (!feedback) return;
@@ -31,9 +33,9 @@ export const AnswerBar = forwardRef<HTMLInputElement, Props>(function AnswerBar(
       window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlash(null), 700);
     }
-    const t = window.setTimeout(onDismissFeedback, feedback.kind === 'hint' ? 9000 : feedback.kind === 'info' ? 5000 : 3200);
+    const t = window.setTimeout(() => dismissRef.current(), feedback.kind === 'hint' ? 9000 : feedback.kind === 'info' ? 5000 : 3200);
     return () => window.clearTimeout(t);
-  }, [feedback, onDismissFeedback]);
+  }, [feedback]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

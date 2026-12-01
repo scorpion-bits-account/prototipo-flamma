@@ -119,6 +119,9 @@ export function GamePage() {
   const pendingAutoRef = useRef<number>();
   const { answer } = session;
   useEffect(() => () => window.clearTimeout(pendingAutoRef.current), []);
+  useEffect(() => {
+    if (state?.status !== 'playing') window.clearTimeout(pendingAutoRef.current);
+  }, [state?.status]);
 
   /** Aceitação automática durante a digitação (sem penalidades). */
   const onAnswerChange = useCallback(

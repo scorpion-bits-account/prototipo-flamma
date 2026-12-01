@@ -263,7 +263,8 @@ export const ForceGraph = memo(
         .filter((event: Event) => {
           if (!interactive) return false;
           const target = event.target as Element | null;
-          if (target?.closest?.('.graph-node')) return false;
+          // Arrastar sobre uma palavra move a palavra; a roda do mouse sempre dá zoom.
+          if (event.type !== 'wheel' && target?.closest?.('.graph-node')) return false;
           const e = event as MouseEvent;
           return (!e.ctrlKey || event.type === 'wheel') && !e.button;
         })
